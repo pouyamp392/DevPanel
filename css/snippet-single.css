@@ -1,0 +1,443 @@
+/* ═══════════════════════════════════════════
+   SNIPPET EDITOR — snippet-editor.css
+═══════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* palette — consistent با سایت موجود */
+  --se-bg:          #0b0d18;
+  --se-surface:     #111320;
+  --se-surface-2:   #161929;
+  --se-surface-3:   #1c2035;
+  --se-border:      rgba(255,255,255,.07);
+  --se-border-2:    rgba(255,255,255,.12);
+
+  --se-primary:     #5b7cfa;
+  --se-primary-dim: rgba(91,124,250,.14);
+  --se-green:       #10b981;
+  --se-green-dim:   rgba(16,185,129,.13);
+  --se-red:         #ef4444;
+
+  --se-text:        #e2e8f0;
+  --se-muted:       #475569;
+  --se-soft:        #94a3b8;
+
+  --se-font-ui:     'Vazirmatn', sans-serif;
+  --se-font-code:   'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  --se-line-h:      23px;
+  --se-code-sz:     13.5px;
+  --se-radius:      14px;
+  --se-radius-sm:   8px;
+
+  --se-topbar-h:    58px;
+}
+
+html, body {
+  height: 100%;
+  background: var(--se-bg);
+  color: var(--se-text);
+  font-family: var(--se-font-ui);
+  overflow: hidden;
+}
+
+/* ──────────────────── TOP BAR ──────────────────── */
+.se-topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--se-topbar-h);
+  background: var(--se-surface);
+  border-bottom: 1px solid var(--se-border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.se-back {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--se-soft);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: var(--se-radius-sm);
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.se-back:hover { background: rgba(255,255,255,.06); color: var(--se-text); }
+.se-back i { font-size: 11px; }
+
+.se-topbar-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.se-title-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--se-font-ui);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--se-text);
+  text-align: center;
+  width: 100%;
+  max-width: 480px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  transition: background .15s;
+  letter-spacing: -.2px;
+}
+.se-title-input:hover  { background: rgba(255,255,255,.04); }
+.se-title-input:focus  { background: rgba(255,255,255,.06); }
+
+.se-title-hint {
+  font-size: 10px;
+  color: var(--se-muted);
+  letter-spacing: .3px;
+}
+
+.se-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.se-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--se-green);
+  background: var(--se-green-dim);
+  border: 1px solid rgba(16,185,129,.25);
+  padding: 5px 12px;
+  border-radius: 20px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+.se-saved-badge.show { opacity: 1; transform: translateY(0); }
+
+.se-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1px solid var(--se-border-2);
+  border-radius: var(--se-radius-sm);
+  font-family: var(--se-font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s;
+  white-space: nowrap;
+}
+
+.se-btn-copy {
+  background: rgba(255,255,255,.04);
+  color: var(--se-soft);
+}
+.se-btn-copy:hover { background: rgba(255,255,255,.09); color: var(--se-text); }
+.se-btn-copy.copied {
+  background: var(--se-green-dim);
+  border-color: rgba(16,185,129,.3);
+  color: var(--se-green);
+}
+
+.se-btn-save {
+  background: var(--se-primary);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 18px rgba(91,124,250,.3);
+}
+.se-btn-save:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(91,124,250,.45);
+}
+.se-btn-save:active { transform: translateY(0); }
+
+/* ──────────────────── MAIN LAYOUT ──────────────────── */
+.se-main {
+  display: flex;
+  height: 100vh;
+  padding-top: var(--se-topbar-h);
+}
+
+/* ──────────────────── SIDEBAR ──────────────────── */
+.se-sidebar {
+  width: 180px;
+  flex-shrink: 0;
+  background: var(--se-surface);
+  border-left: 1px solid var(--se-border);  /* RTL: border on left = right side visually */
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.08) transparent;
+}
+
+.se-sidebar-section {
+  padding: 18px 14px;
+  border-bottom: 1px solid var(--se-border);
+}
+
+.se-sidebar-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--se-muted);
+  margin-bottom: 12px;
+}
+
+.se-lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.se-lang-item {
+  font-family: var(--se-font-code);
+  font-size: 12px;
+  text-align: right;
+  padding: 7px 10px;
+  border-radius: var(--se-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--se-soft);
+  cursor: pointer;
+  transition: background .13s, color .13s;
+  direction: ltr;
+}
+.se-lang-item:hover  { background: rgba(255,255,255,.05); color: var(--se-text); }
+.se-lang-item.active {
+  background: var(--se-primary-dim);
+  color: var(--se-primary);
+  font-weight: 700;
+}
+
+.se-sidebar-meta { gap: 8px; }
+
+.se-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--se-soft);
+  padding: 4px 0;
+}
+.se-meta-row i {
+  width: 14px;
+  font-size: 11px;
+  color: var(--se-muted);
+  flex-shrink: 0;
+}
+
+/* ──────────────────── EDITOR WRAP ──────────────────── */
+.se-editor-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+/* Strip */
+.se-editor-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  background: var(--se-surface-2);
+  border-bottom: 1px solid var(--se-border);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.se-window-dots {
+  display: flex;
+  gap: 6px;
+}
+.se-window-dots span {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  display: block;
+}
+.dot-r { background: #ff5f57; }
+.dot-y { background: #febc2e; }
+.dot-g { background: #28c840; }
+
+.se-strip-lang {
+  font-family: var(--se-font-code);
+  font-size: 11px;
+  color: var(--se-primary);
+  background: var(--se-primary-dim);
+  padding: 2px 9px;
+  border-radius: 20px;
+  border: 1px solid rgba(91,124,250,.25);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.se-strip-right { margin-right: auto; } /* RTL → pushes to left */
+
+.se-cursor-info {
+  font-family: var(--se-font-code);
+  font-size: 11px;
+  color: var(--se-muted);
+}
+
+/* Editor Body */
+.se-editor-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Line numbers */
+.se-line-nums {
+  background: var(--se-surface-2);
+  border-left: 1px solid var(--se-border);
+  padding: 14px 0;
+  min-width: 52px;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.se-lnum {
+  display: block;
+  font-family: var(--se-font-code);
+  font-size: 12.5px;
+  color: rgba(255,255,255,.18);
+  padding: 0 12px;
+  line-height: var(--se-line-h);
+  height: var(--se-line-h);
+  transition: color .1s;
+}
+.se-lnum.active { color: rgba(91,124,250,.75); }
+
+/* Code wrap */
+.se-code-wrap {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.1) transparent;
+}
+.se-code-wrap::-webkit-scrollbar { width: 7px; height: 7px; }
+.se-code-wrap::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.1);
+  border-radius: 4px;
+}
+
+/* Highlight layer */
+.se-highlight {
+  position: absolute;
+  top: 0; left: 0;
+  padding: 14px 0;
+  pointer-events: none;
+  z-index: 1;
+  min-width: 100%;
+  font-family: var(--se-font-code);
+  font-size: var(--se-code-sz);
+  direction: ltr;
+}
+
+.se-code-line {
+  display: block;
+  height: var(--se-line-h);
+  line-height: var(--se-line-h);
+  padding: 0 20px;
+  white-space: pre;
+}
+
+.se-code-line.active-line {
+  background: rgba(91,124,250,.05);
+  border-right: 2px solid rgba(91,124,250,.4);
+  padding-right: 18px;
+}
+
+/* Textarea (transparent — caret only) */
+.se-textarea {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 14px 20px;
+  font-family: var(--se-font-code);
+  font-size: var(--se-code-sz);
+  line-height: var(--se-line-h);
+  background: transparent;
+  color: transparent;
+  caret-color: #7aa2f7;
+  border: none;
+  outline: none;
+  resize: none;
+  z-index: 2;
+  tab-size: 2;
+  white-space: pre;
+  overflow: hidden;
+  direction: ltr;
+
+}
+
+/* Status bar */
+.se-statusbar {
+  background: var(--se-surface-2);
+  border-top: 1px solid var(--se-border);
+  padding: 5px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--se-font-code);
+  font-size: 11px;
+  color: var(--se-muted);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.se-status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--se-green);
+  flex-shrink: 0;
+}
+
+.se-status-lang { color: var(--se-primary); }
+
+.se-status-right {
+  margin-right: auto;
+  display: flex;
+  gap: 14px;
+}
+
+/* ──────────────────── RESPONSIVE ──────────────────── */
+@media (max-width: 768px) {
+  .se-sidebar { display: none; }
+
+  .se-topbar { padding: 0 12px; gap: 10px; }
+  .se-title-hint { display: none; }
+  .se-btn span { display: none; }
+  .se-btn { padding: 8px 11px; }
+  .se-title-input { font-size: 14px; }
+}
+
+/* و این استایل رو به snippets.css اضافه کن */
+.snippet-card-link {
+  text-decoration: none;
+  display: block;
+}
